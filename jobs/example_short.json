@@ -1,0 +1,37 @@
+{
+  "id": "short_ai_agent_demo",
+  "format": "9:16",
+  "high_res": false,
+  "badge": "KIẾN THỨC AI THỰC CHIẾN",
+  "title": "AI Agent khác gì\nChatbot thường?",
+  "speaker_name": "Avatar 2D của bạn",
+  "speaker_role": "AI Agent • Short 9:16",
+  "script": "Nhiều người nghĩ AI Agent chỉ là một con chatbot biết trả lời câu hỏi. Nhưng thực ra, khác biệt lớn nhất nằm ở hành động. Chatbot thường chỉ chờ bạn hỏi rồi gợi ý chữ trên màn hình. Còn AI Agent biết tự lên kế hoạch, tự gọi công cụ, tra cứu dữ liệu, viết file và làm xong cả một quy trình giúp bạn. Nói ngắn gọn: chatbot cho bạn lời khuyên, còn AI Agent làm thay bạn việc lặp lại mỗi ngày. Bạn muốn tự động hóa việc nào đầu tiên? Bình luận bên dưới nhé!",
+  "steps": [
+    {
+      "tag": "CHATBOT",
+      "title": "Chỉ gợi ý câu trả lời",
+      "desc": "Chờ bạn hỏi rồi trả chữ trên màn hình."
+    },
+    {
+      "tag": "AI AGENT",
+      "title": "Tự lập kế hoạch & hành động",
+      "desc": "Gọi công cụ, tra cứu dữ liệu, viết file và xong quy trình."
+    },
+    {
+      "tag": "KẾT LUẬN",
+      "title": "Làm thay việc lặp lại",
+      "desc": "Chatbot cho lời khuyên — AI Agent làm thay bạn mỗi ngày."
+    }
+  ],
+  "cta_title": "Bạn muốn tự động hóa\nviệc nào đầu tiên?",
+  "cta_button": "BÌNH LUẬN BÊN DƯỚI NHÉ ↓",
+  "voice": {
+    "gender": "male",
+    "area": "southern",
+    "emotion": "neutral",
+    "speed": 1.05,
+    "reference_audio": "assets/ref_voice.wav",
+    "reference_text_file": "assets/ref_text.txt"
+  }
+}

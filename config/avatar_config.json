@@ -1,0 +1,19 @@
+{
+  "name": "Avatar 2D",
+  "subtitle": "Lip-Sync tự động • CPU",
+  "image_path": "assets/avatar_2d.png",
+  "tilt_deg": 8.6,
+  "left_eye": [488, 316],
+  "right_eye": [600, 333],
+  "mouth_center": [529, 417],
+  "skin_rgb": [241, 185, 148],
+  "skin_shadow_rgb": [214, 150, 122],
+  "lip_soft_rgb": [206, 132, 114],
+  "mouth_dark_rgb": [102, 34, 34],
+  "mouth_outline_rgb": [84, 30, 30],
+  "tongue_rgb": [214, 108, 104],
+  "teeth_rgb": [252, 250, 246],
+  "eye_line_rgb": [34, 28, 26],
+  "eye_width": 64,
+  "eye_height": 30
+}

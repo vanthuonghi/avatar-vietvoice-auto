@@ -1,0 +1,103 @@
+name: Auto Render 2D Avatar Video (VietVoice-TTS)
+
+on:
+  push:
+    paths:
+      - "jobs/*.json"
+  workflow_dispatch:
+    inputs:
+      job_file:
+        description: "Đường dẫn file job JSON cần render"
+        required: true
+        default: "jobs/example_short.json"
+      format:
+        description: "Khung hình video (9:16 hoặc 16:9)"
+        required: false
+        default: "9:16"
+        type: choice
+        options:
+          - "9:16"
+          - "16:9"
+      high_res:
+        description: "Xuất Full HD (1080p)?"
+        required: false
+        default: false
+        type: boolean
+      audio_file:
+        description: "Tùy chọn: đường dẫn file âm thanh có sẵn trong repo (để trống nếu muốn VietVoice tự đọc)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Cài đặt FFmpeg & font tiếng Việt Inter
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-inter fonts-dejavu-core
+
+      - name: Thiết lập Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Cache mô hình VietVoice-TTS
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: vietvoice-models-v1
+
+      - name: Cài đặt thư viện Python & VietVoice-TTS (CPU ONNX)
+        run: |
+          pip install --upgrade pip -q
+          pip install -r requirements.txt -q
+          if [ -z "${{ github.event.inputs.audio_file }}" ]; then
+            git clone --depth 1 https://github.com/nguyenvulebinh/VietVoice-TTS.git /tmp/VietVoice-TTS
+            pip install -e "/tmp/VietVoice-TTS[cpu]" -q
+          fi
+
+      - name: Xác định job cần chạy
+        id: pick_job
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "job=${{ github.event.inputs.job_file }}" >> "$GITHUB_OUTPUT"
+            echo "format=${{ github.event.inputs.format }}" >> "$GITHUB_OUTPUT"
+            echo "high_res=${{ github.event.inputs.high_res }}" >> "$GITHUB_OUTPUT"
+            echo "audio=${{ github.event.inputs.audio_file }}" >> "$GITHUB_OUTPUT"
+          else
+            CHANGED=$(git diff --name-only HEAD~1 HEAD -- 'jobs/*.json' | head -n 1 || true)
+            echo "job=${CHANGED:-jobs/example_short.json}" >> "$GITHUB_OUTPUT"
+            echo "format=" >> "$GITHUB_OUTPUT"
+            echo "high_res=false" >> "$GITHUB_OUTPUT"
+            echo "audio=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Chạy Pipeline tạo giọng + xuất video MP4
+        run: |
+          ARGS="--job ${{ steps.pick_job.outputs.job }}"
+          if [ -n "${{ steps.pick_job.outputs.format }}" ]; then
+            ARGS="$ARGS --format ${{ steps.pick_job.outputs.format }}"
+          fi
+          if [ "${{ steps.pick_job.outputs.high_res }}" = "true" ]; then
+            ARGS="$ARGS --high-res"
+          fi
+          if [ -n "${{ steps.pick_job.outputs.audio }}" ]; then
+            ARGS="$ARGS --audio ${{ steps.pick_job.outputs.audio }}"
+          fi
+          python3 scripts/pipeline.py $ARGS
+
+      - name: Tải video MP4 kết quả lên Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: avatar-video-${{ github.run_number }}
+          path: output/*.mp4
+          retention-days: 14

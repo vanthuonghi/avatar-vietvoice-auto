@@ -1,0 +1,9 @@
+# Kết quả render & rác tạm
+output/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Giọng mẫu cá nhân (thêm trên máy, không cần commit)
+assets/ref_voice.wav
+assets/ref_text.txt
