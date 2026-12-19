@@ -26,3 +26,11 @@ Bỏ qua bước TTS và truyền thẳng đường dẫn file âm thanh vào ô
 ```bash
 python3 scripts/pipeline.py --job jobs/example_short.json --audio path/to/voice.wav --format 9:16
 ```
+
+## Lưu ý khi chạy trên máy cá nhân
+Thư viện `vietvoicetts` import `torch` ngay cả khi chỉ suy luận ONNX CPU, mà package gốc không khai báo
+`torch` trong dependencies — nên cần cài trước (bản CPU cho nhẹ):
+```bash
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install -e "/tmp/VietVoice-TTS[cpu]"
+```

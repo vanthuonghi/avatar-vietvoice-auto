@@ -34,7 +34,7 @@ permissions:
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -61,6 +61,8 @@ jobs:
           pip install --upgrade pip -q
           pip install -r requirements.txt -q
           if [ -z "${{ github.event.inputs.audio_file }}" ]; then
+            # vietvoicetts import torch ngay cả khi chỉ chạy ONNX CPU, mà package gốc không khai báo torch
+            pip install torch --index-url https://download.pytorch.org/whl/cpu -q
             git clone --depth 1 https://github.com/nguyenvulebinh/VietVoice-TTS.git /tmp/VietVoice-TTS
             pip install -e "/tmp/VietVoice-TTS[cpu]" -q
           fi
