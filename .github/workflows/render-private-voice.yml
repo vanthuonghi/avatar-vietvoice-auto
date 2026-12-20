@@ -64,7 +64,7 @@ jobs:
         run: |
           set -euo pipefail
           python -m pip install --upgrade pip -q
-          pip install -r requirements.txt cryptography -q
+          pip install -r requirements.txt cryptography faster-whisper -q
           pip install torch --index-url https://download.pytorch.org/whl/cpu -q
           git clone --depth 1 https://github.com/nguyenvulebinh/VietVoice-TTS.git /tmp/VietVoice-TTS
           pip install -e "/tmp/VietVoice-TTS[cpu]" -q
@@ -79,6 +79,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: van-hi-private-video-${{ github.run_number }}
-          path: private_output/*.mp4.aesgcm
+          path: |
+            private_output/*.mp4.aesgcm
+            private_output/*.reference.txt.aesgcm
           if-no-files-found: error
           retention-days: 14
