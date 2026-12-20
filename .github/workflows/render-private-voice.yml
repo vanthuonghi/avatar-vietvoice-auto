@@ -1,0 +1,84 @@
+name: Render Private Van Hi Voice
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'private_jobs/*.json'
+  workflow_dispatch:
+    inputs:
+      job_file:
+        description: "JSON under private_jobs/"
+        required: true
+        default: "private_jobs/hermes_van_hi_demo.json"
+
+permissions:
+  contents: read
+
+jobs:
+  render-private:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Select job
+        id: select
+        env:
+          INPUT_JOB: ${{ inputs.job_file }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT" == workflow_dispatch ]]; then
+            job="$INPUT_JOB"
+          else
+            job=$(git diff --name-only --diff-filter=AM HEAD^ HEAD -- 'private_jobs/*.json' | head -n 1)
+          fi
+          [[ "$job" =~ ^private_jobs/[A-Za-z0-9_-]+\.json$ ]] && [[ -f "$job" ]] || {
+            echo "Invalid or missing private job."; exit 1;
+          }
+          echo "job=$job" >> "$GITHUB_OUTPUT"
+
+      - name: Check private voice key is configured
+        env:
+          VAN_HI_VOICE_KEY: ${{ secrets.VAN_HI_VOICE_KEY }}
+        run: |
+          [[ "$VAN_HI_VOICE_KEY" =~ ^[0-9a-fA-F]{64}$ ]] || {
+            echo "Add repository secret VAN_HI_VOICE_KEY before rendering."; exit 1;
+          }
+
+      - name: Install FFmpeg and Vietnamese fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-inter fonts-dejavu-core
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install render and TTS dependencies
+        run: |
+          set -euo pipefail
+          python -m pip install --upgrade pip -q
+          pip install -r requirements.txt cryptography -q
+          pip install torch --index-url https://download.pytorch.org/whl/cpu -q
+          git clone --depth 1 https://github.com/nguyenvulebinh/VietVoice-TTS.git /tmp/VietVoice-TTS
+          pip install -e "/tmp/VietVoice-TTS[cpu]" -q
+
+      - name: Render using authenticated private reference
+        env:
+          VAN_HI_VOICE_KEY: ${{ secrets.VAN_HI_VOICE_KEY }}
+          SELECTED_JOB: ${{ steps.select.outputs.job }}
+        run: python scripts/private_voice.py render --job "$SELECTED_JOB"
+
+      - name: Upload encrypted video only
+        uses: actions/upload-artifact@v4
+        with:
+          name: van-hi-private-video-${{ github.run_number }}
+          path: private_output/*.mp4.aesgcm
+          if-no-files-found: error
+          retention-days: 14
