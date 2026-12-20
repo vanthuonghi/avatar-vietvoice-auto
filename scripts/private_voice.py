@@ -37,6 +37,21 @@ def decrypt(blob, key):
     return AESGCM(key).decrypt(blob[offset:offset + 12], blob[offset + 12:], MAGIC)
 
 
+def transcribe_reference(sample_wav):
+    # Multilingual Whisper runs on CPU; no audio is sent to an ASR API.
+    from faster_whisper import WhisperModel
+    print("Transcribing the reference in Vietnamese (Whisper small, CPU).", flush=True)
+    model = WhisperModel("small", device="cpu", compute_type="int8", cpu_threads=2, num_workers=1)
+    segments, info = model.transcribe(
+        str(sample_wav), language="vi", beam_size=5, temperature=0.0,
+        condition_on_previous_text=False, vad_filter=False,
+    )
+    text = " ".join(s.text.strip() for s in segments if s.text.strip()).strip()
+    if len(text) < 8:
+        raise RuntimeError("No usable Vietnamese reference transcript was recognized.")
+    return text
+
+
 def render(job_file):
     key = load_key()
     job_path = (ROOT / job_file).resolve()
@@ -47,8 +62,6 @@ def render(job_file):
     if not re.fullmatch(r"[a-zA-Z0-9_-]{1,80}", job_id):
         raise ValueError("Invalid job ID.")
     voice = job.setdefault("voice", {})
-    if not str(voice.get("reference_text", "")).strip():
-        raise ValueError("The exact reference transcript is required.")
     # No key is inherited by the synthesis process.
     child_env = {k: v for k, v in os.environ.items() if k != KEY_ENV}
     source_b64 = ROOT / "assets/private/ref_voice_van_hi.m4a.aesgcm.b64"
@@ -72,6 +85,9 @@ def render(job_file):
             if not sample_wav.is_file() or sample_wav.stat().st_size < 1000:
                 raise RuntimeError("Reference WAV preparation failed.")
             voice["reference_audio"] = str(sample_wav)
+            transcript = str(voice.get("reference_text", "")).strip() or transcribe_reference(sample_wav)
+            voice["reference_text"] = transcript
+            (encrypted_out.parent / f"{job_id}.reference.txt.aesgcm").write_bytes(encrypt(transcript.encode("utf-8"), key))
             # Existing generator will select clone mode because the reference exists.
             temp_job = temp / "job.json"
             temp_job.write_text(json.dumps(job, ensure_ascii=False), encoding="utf-8")
