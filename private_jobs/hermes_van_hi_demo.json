@@ -1,0 +1,33 @@
+{
+  "id": "hermes_van_hi_demo",
+  "format": "9:16",
+  "high_res": false,
+  "badge": "NHÂN VIÊN ẢO ĐẦU TIÊN",
+  "title": "Hermes Agent\nlàm việc thay bạn",
+  "speaker_name": "Văn Hỉ (AI)",
+  "speaker_role": "Giọng tổng hợp AI • VietVoice TTS",
+  "script": "Bạn có muốn một nhân viên ảo giúp mình làm việc mỗi ngày không? Với Hermes Agent, bạn có thể giao mục tiêu thay vì chỉ đặt câu hỏi. Agent lập kế hoạch, tìm thông tin, tạo tài liệu và thực hiện các bước bằng công cụ phù hợp. Bạn kiểm tra kết quả, góp ý, rồi tiếp tục cải thiện quy trình. Hãy bắt đầu với một việc lặp lại mà bạn muốn tự động hóa ngay hôm nay.",
+  "steps": [
+    {
+      "tag": "BƯỚC 1",
+      "title": "Giao mục tiêu rõ ràng",
+      "desc": "Nêu kết quả bạn cần và các điều kiện."
+    },
+    {
+      "tag": "BƯỚC 2",
+      "title": "Agent thực hiện công việc",
+      "desc": "Lập kế hoạch, dùng công cụ và tạo kết quả."
+    },
+    {
+      "tag": "BƯỚC 3",
+      "title": "Kiểm tra và cải thiện",
+      "desc": "Đánh giá đầu ra rồi hoàn thiện quy trình."
+    }
+  ],
+  "cta_title": "Bạn muốn tự động hóa\nviệc gì đầu tiên?",
+  "cta_button": "BẮT ĐẦU NGAY HÔM NAY",
+  "voice": {
+    "speed": 1,
+    "reference_text": ""
+  }
+}
