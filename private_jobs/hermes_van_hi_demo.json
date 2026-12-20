@@ -29,5 +29,6 @@
   "voice": {
     "speed": 1,
     "reference_text": ""
-  }
+  },
+  "diagnostic_attempt": 2
 }
