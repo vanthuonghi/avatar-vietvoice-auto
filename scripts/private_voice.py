@@ -79,7 +79,7 @@ def render(job_file):
             sample_wav = temp / "ref.wav"
             sample_m4a.write_bytes(source)
             subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
-                "-ss", "0.65", "-i", str(sample_m4a), "-t", "15", "-ar", "24000",
+                "-ss", "0.65", "-i", str(sample_m4a), "-t", "7.75", "-ar", "24000",
                 "-ac", "1", "-c:a", "pcm_s16le", str(sample_wav)],
                 check=True, env=child_env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             if not sample_wav.is_file() or sample_wav.stat().st_size < 1000:
