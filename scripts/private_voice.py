@@ -87,15 +87,23 @@ def render(job_file):
             voice["reference_audio"] = str(sample_wav)
             transcript = str(voice.get("reference_text", "")).strip() or transcribe_reference(sample_wav)
             voice["reference_text"] = transcript
-            (encrypted_out.parent / f"{job_id}.reference.txt.aesgcm").write_bytes(encrypt(transcript.encode("utf-8"), key))
+            # Transcript is used only by the temporary job; never export it.
             # Existing generator will select clone mode because the reference exists.
             temp_job = temp / "job.json"
             temp_job.write_text(json.dumps(job, ensure_ascii=False), encoding="utf-8")
             print("Authenticated reference ready. Starting VietVoice clone and rendering.", flush=True)
             # Do not disclose reference content, model logs, or audio in public Actions logs.
             proc = subprocess.run([sys.executable, str(ROOT / "scripts/pipeline.py"), "--job", str(temp_job)],
-                cwd=ROOT, env=child_env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                cwd=ROOT, env=child_env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
             if proc.returncode != 0:
+                # Only emit fixed allowlisted categories, not subprocess logs or speech content.
+                allowed = ("ModuleNotFoundError", "ImportError", "FileNotFoundError", "HTTPError",
+                           "ConnectionError", "TimeoutError", "InvalidArgument", "TypeError",
+                           "ValueError", "RuntimeError", "AssertionError", "CalledProcessError")
+                classes = [name for name in allowed if (name + ":").encode("ascii") in proc.stdout]
+                stage = "video" if "[VietVoice] Hoàn tất:".encode("utf-8") in proc.stdout else "tts"
+                print("Failure stage: " + stage, flush=True)
+                print("Failure categories: " + (", ".join(classes) if classes else "unclassified"), flush=True)
                 raise RuntimeError(f"Private render failed (exit {proc.returncode}); no plaintext was uploaded.")
             if not plain_mp4_out.is_file() or plain_mp4_out.stat().st_size < 1000:
                 raise RuntimeError("Pipeline produced no valid output file.")
